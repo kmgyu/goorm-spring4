@@ -1,4 +1,4 @@
-package io.goorm.jpa.entity.common;
+package io.goorm.jpa.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
@@ -12,6 +12,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/**
+ * JPA Entity 공통 필드
+ * - @MappedSuperclass: 테이블을 만들지 않고 상속만 제공
+ * - @EntityListeners: JPA Auditing 자동화
+ */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @Getter
@@ -26,18 +31,8 @@ public abstract class BaseEntity {
 
     @CreatedBy
     @Column(updatable = false)
-    private String createdBy;
+    private Long createdBy;
 
     @LastModifiedBy
-    private String lastModifiedBy;
-
-    private Boolean deleted = false;
-
-    public void delete() {
-        this.deleted = true;
-    }
-
-    public void restore() {
-        this.deleted = false;
-    }
+    private Long updatedBy;
 }
