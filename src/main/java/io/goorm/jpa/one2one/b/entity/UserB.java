@@ -19,7 +19,7 @@ public class UserB {
     
     private String email;
     
-    @OneToOne(cascade = CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL, fetch=FetchType.LAZY)
     @JoinColumn(name = "profile_id", unique = true, nullable = false)
     private UserProfileB profile;
     

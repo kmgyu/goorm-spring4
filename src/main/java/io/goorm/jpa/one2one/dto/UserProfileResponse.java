@@ -1,5 +1,8 @@
 package io.goorm.jpa.one2one.dto;
 
+import io.goorm.jpa.one2one.a.entity.UserProfileA;
+import io.goorm.jpa.one2one.b.entity.UserProfileB;
+
 public record UserProfileResponse(
     Long id,
     String fullName,
@@ -12,7 +15,7 @@ public record UserProfileResponse(
         }
         
         // A안: UserProfile 엔티티
-        if (profile.getClass().getSimpleName().equals("UserProfile")) {
+        if (profile instanceof UserProfileA ||  profile instanceof UserProfileB) {
             try {
                 var id = (Long) profile.getClass().getMethod("getId").invoke(profile);
                 var fullName = (String) profile.getClass().getMethod("getFullName").invoke(profile);

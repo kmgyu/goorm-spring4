@@ -59,6 +59,7 @@ public class UserService {
      * @param request
      * @return
      */
+    @Transactional
     public UserResponse updateUser(Long id, UserUpdateRequest request) {
         UserA user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
@@ -73,6 +74,7 @@ public class UserService {
         return UserResponse.from(user);
     }
 
+    @Transactional
     public UserResponse deleteUser(Long id) {
         UserA user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
