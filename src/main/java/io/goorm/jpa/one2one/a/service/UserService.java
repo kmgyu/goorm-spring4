@@ -6,6 +6,7 @@ import io.goorm.jpa.one2one.a.repository.UserProfileRepository;
 import io.goorm.jpa.one2one.a.repository.UserRepository;
 import io.goorm.jpa.one2one.dto.UserCreateRequest;
 import io.goorm.jpa.one2one.dto.UserResponse;
+import io.goorm.jpa.one2one.dto.UserUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -50,5 +51,33 @@ public class UserService {
         return users.stream()
                 .map(UserResponse::from)
                 .toList();
+    }
+
+    /**
+     * update는 username과 email만 가능.
+     * @param id
+     * @param request
+     * @return
+     */
+    public UserResponse updateUser(Long id, UserUpdateRequest request) {
+        UserA user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        user.updateInfo(request.username(), request.email());
+
+        UserProfileA profile = userProfileRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        profile.updateProfile(request.fullName(), request.phone(), request.address());
+
+        user = userRepository.save(user);
+        userProfileRepository.save(profile);
+        return UserResponse.from(user);
+    }
+
+    public UserResponse deleteUser(Long id) {
+        UserA user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        userRepository.deleteById(id);
+        userProfileRepository.deleteById(id);
+        return UserResponse.from(user);
     }
 }

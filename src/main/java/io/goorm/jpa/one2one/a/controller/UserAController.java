@@ -3,6 +3,7 @@ package io.goorm.jpa.one2one.a.controller;
 import io.goorm.jpa.one2one.a.service.UserService;
 import io.goorm.jpa.one2one.dto.UserCreateRequest;
 import io.goorm.jpa.one2one.dto.UserResponse;
+import io.goorm.jpa.one2one.dto.UserUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
@@ -37,5 +38,15 @@ public class UserAController {
     public ResponseEntity<List<UserResponse>> getUsers() {
         List<UserResponse> responses = userService.getUsers();
         return ResponseEntity.ok(responses);
+    }
+
+    @PutMapping("/users/{id}")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @RequestBody UserUpdateRequest request) {
+        return ResponseEntity.ok(userService.updateUser(id, request));
+    }
+
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<UserResponse> deleteUser(@PathVariable Long id, @RequestBody UserUpdateRequest request) {
+        return ResponseEntity.ok(userService.deleteUser(id));
     }
 }
