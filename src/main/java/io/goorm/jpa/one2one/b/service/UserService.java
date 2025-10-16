@@ -1,10 +1,12 @@
 package io.goorm.jpa.one2one.b.service;
 
+import io.goorm.jpa.one2one.a.entity.UserProfileA;
 import io.goorm.jpa.one2one.b.entity.UserB;
 import io.goorm.jpa.one2one.b.entity.UserProfileB;
 import io.goorm.jpa.one2one.b.repository.UserRepository;
 import io.goorm.jpa.one2one.dto.UserCreateRequest;
 import io.goorm.jpa.one2one.dto.UserResponse;
+import io.goorm.jpa.one2one.dto.UserUpdateRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -52,5 +54,25 @@ public class UserService {
         return users.stream()
             .map(UserResponse::from)
             .toList();
+    }
+
+    public UserResponse updateUser(Long id, UserUpdateRequest request) {
+        UserB user =  userRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        user.updateInfo(request.username(), request.email());
+
+
+        UserProfileB profile = user.getProfile();
+        profile.updateProfile(request.fullName(), request.phone(), request.address());
+
+        user = userRepository.save(user);
+        return UserResponse.from(user);
+    }
+
+    public UserResponse deleteUser(Long id) {
+        UserB user =  userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
+        userRepository.delete(user);
+        return UserResponse.from(user);
     }
 }
