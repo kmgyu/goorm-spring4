@@ -56,19 +56,20 @@ public class UserService {
             .toList();
     }
 
+    @Transactional
     public UserResponse updateUser(Long id, UserUpdateRequest request) {
         UserB user =  userRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
-        user.updateInfo(request.username(), request.email());
-
-
         UserProfileB profile = user.getProfile();
+
+        user.updateInfo(request.username(), request.email());
         profile.updateProfile(request.fullName(), request.phone(), request.address());
 
         user = userRepository.save(user);
         return UserResponse.from(user);
     }
 
+    @Transactional
     public UserResponse deleteUser(Long id) {
         UserB user =  userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User not found with id: " + id));
