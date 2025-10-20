@@ -8,10 +8,7 @@ import io.goorm.jpa.entity.Enrollment;
 import io.goorm.jpa.entity.User;
 import io.goorm.jpa.exception.BusinessException;
 import io.goorm.jpa.exception.ErrorCode;
-import io.goorm.jpa.repository.CourseRepository;
-import io.goorm.jpa.repository.UserRepository;
-import io.goorm.jpa.repository.CurriculumRepository;
-import io.goorm.jpa.repository.EnrollmentRepository;
+import io.goorm.jpa.repository.*;
 import io.goorm.jpa.enums.EnrollmentStatus;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +36,7 @@ public class CourseService {
     private final UserRepository userRepository;
     private final CurriculumRepository curriculumRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final CourseQueryRepository courseQueryRepository;
 
     /**
      * 강의 생성 (강사만)
@@ -214,33 +212,13 @@ public class CourseService {
 
 
     /**
-     * 동적 조건 검색 (SearchCondition DTO 사용)
+     * 동적 조건 검색 (QueryDSL 사용)
      */
-    public Page<AdvancedCourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
-        User currentUser = getCurrentUser();
-        Page<Course> courses = courseRepository.findCoursesByDynamicConditions(
-                condition.getCourseName(),
-                condition.getInstructorName(),
-                condition.getDescription(),
-                condition.getMinCapacity(),
-                condition.getMaxCapacity(),
-                condition.getMinCurrentStudents(),
-                condition.getMaxCurrentStudents(),
-                condition.getIsAvailable(),
-                condition.getMinEnrollmentRatio(),
-                condition.getStartDate(),
-                condition.getEndDate(),
-                condition.getSortBy(),
-                pageable
-        );
-
-        return courses.map(course -> {
-            // 현재 사용자의 수강신청 상태 확인
-            Optional<Enrollment> enrollment = enrollmentRepository
-                    .findByStudentAndCourseAndDeletedFalse(currentUser, course);
-
-            return AdvancedCourseResponse.from(course, enrollment.orElse(null));
-        });
+    public Page<CourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
+        // 기존: courseRepository.findCoursesByDynamicConditions(...)
+        // 변경: courseQueryRepository.findCoursesByDynamicConditions(...)
+        Page<Course> page = courseQueryRepository.findCoursesByDynamicConditions(condition, pageable);
+        return page.map(CourseResponse::from);
     }
 
 
