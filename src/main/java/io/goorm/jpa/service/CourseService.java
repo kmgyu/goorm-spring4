@@ -1,12 +1,10 @@
 package io.goorm.jpa.service;
 
-import io.goorm.jpa.dto.course.CourseCreateRequest;
-import io.goorm.jpa.dto.course.CourseResponse;
-import io.goorm.jpa.dto.course.CourseUpdateRequest;
-import io.goorm.jpa.dto.course.CourseSearchCondition;
+import io.goorm.jpa.dto.course.*;
 import io.goorm.jpa.dto.curriculum.CurriculumResponse;
 import io.goorm.jpa.dto.user.UserResponse;
 import io.goorm.jpa.entity.Course;
+import io.goorm.jpa.entity.Enrollment;
 import io.goorm.jpa.entity.User;
 import io.goorm.jpa.exception.BusinessException;
 import io.goorm.jpa.exception.ErrorCode;
@@ -24,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Course Service
@@ -206,9 +205,9 @@ public class CourseService {
     /**
      * 복합 조건 검색
      */
-    public Page<CourseResponse> findCoursesByComplexConditions(String courseName, String instructorName, 
-                                                              Integer minCapacity, Integer maxCapacity, 
-                                                              Boolean isAvailable, Pageable pageable) {
+    public Page<CourseResponse> findCoursesByComplexConditions(String courseName, String instructorName,
+                                                               Integer minCapacity, Integer maxCapacity,
+                                                               Boolean isAvailable, Pageable pageable) {
         return courseRepository.findCoursesByComplexConditions(courseName, instructorName, minCapacity, maxCapacity, isAvailable, pageable)
                 .map(CourseResponse::from);
     }
@@ -217,23 +216,31 @@ public class CourseService {
     /**
      * 동적 조건 검색 (SearchCondition DTO 사용)
      */
-    public Page<CourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
-        Page<Course> page = courseRepository.findCoursesByDynamicConditions(
-            condition.getCourseName(),
-            condition.getInstructorName(),
-            condition.getDescription(),
-            condition.getMinCapacity(),
-            condition.getMaxCapacity(),
-            condition.getMinCurrentStudents(),
-            condition.getMaxCurrentStudents(),
-            condition.getIsAvailable(),
-            condition.getMinEnrollmentRatio(),
-            condition.getStartDate(),
-            condition.getEndDate(),
-            condition.getSortBy(),
-            pageable
+    public Page<AdvancedCourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
+        User currentUser = getCurrentUser();
+        Page<AdvancedCourseResponse> courses = courseRepository.findCoursesByDynamicConditions(
+                condition.getCourseName(),
+                condition.getInstructorName(),
+                condition.getDescription(),
+                condition.getMinCapacity(),
+                condition.getMaxCapacity(),
+                condition.getMinCurrentStudents(),
+                condition.getMaxCurrentStudents(),
+                condition.getIsAvailable(),
+                condition.getMinEnrollmentRatio(),
+                condition.getStartDate(),
+                condition.getEndDate(),
+                condition.getSortBy(),
+                pageable
         );
-        return page.map(CourseResponse::from);
+
+        return courses.map(course -> {
+            // 현재 사용자의 수강신청 상태 확인
+            Optional<Enrollment> enrollment = enrollmentRepository
+                    .findByStudentAndCourseAndDeletedFalse(currentUser, course);
+
+            return AdvancedCourseResponse.from(course, enrollment.orElse(null));
+        });
     }
 
 
@@ -243,7 +250,7 @@ public class CourseService {
     public List<CurriculumResponse> getCurriculums(Long courseNo) {
         Course course = courseRepository.findById(courseNo)
                 .orElseThrow(() -> new BusinessException(ErrorCode.COURSE_NOT_FOUND));
-        
+
         return curriculumRepository.findByCourseCourseNoOrderByWeekNumber(courseNo)
                 .stream()
                 .map(CurriculumResponse::from)
@@ -256,7 +263,7 @@ public class CourseService {
     public List<UserResponse> getEnrolledStudents(Long courseNo) {
         Course course = courseRepository.findById(courseNo)
                 .orElseThrow(() -> new BusinessException(ErrorCode.COURSE_NOT_FOUND));
-        
+
         return enrollmentRepository.findByCourseAndStatusAndDeletedFalse(course, EnrollmentStatus.APPROVED)
                 .stream()
                 .map(enrollment -> UserResponse.from(enrollment.getStudent()))

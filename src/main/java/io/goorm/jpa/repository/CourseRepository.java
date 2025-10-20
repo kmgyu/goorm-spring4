@@ -1,5 +1,6 @@
 package io.goorm.jpa.repository;
 
+import io.goorm.jpa.dto.course.AdvancedCourseResponse;
 import io.goorm.jpa.entity.Course;
 import io.goorm.jpa.entity.User;
 import org.springframework.data.domain.Page;
@@ -228,19 +229,19 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             CASE WHEN :sortBy = 'createdDesc' THEN c.createdAt END DESC,
             c.createdAt DESC
         """)
-    Page<Course> findCoursesByDynamicConditions(@Param("courseName") String courseName,
-                                               @Param("instructorName") String instructorName,
-                                               @Param("description") String description,
-                                               @Param("minCapacity") Integer minCapacity,
-                                               @Param("maxCapacity") Integer maxCapacity,
-                                               @Param("minCurrentStudents") Integer minCurrentStudents,
-                                               @Param("maxCurrentStudents") Integer maxCurrentStudents,
-                                               @Param("isAvailable") Boolean isAvailable,
-                                               @Param("minEnrollmentRatio") Double minEnrollmentRatio,
-                                               @Param("startDate") java.time.LocalDateTime startDate,
-                                               @Param("endDate") java.time.LocalDateTime endDate,
-                                               @Param("sortBy") String sortBy,
-                                               Pageable pageable);
+    Page<AdvancedCourseResponse> findCoursesByDynamicConditions(@Param("courseName") String courseName,
+                                                                @Param("instructorName") String instructorName,
+                                                                @Param("description") String description,
+                                                                @Param("minCapacity") Integer minCapacity,
+                                                                @Param("maxCapacity") Integer maxCapacity,
+                                                                @Param("minCurrentStudents") Integer minCurrentStudents,
+                                                                @Param("maxCurrentStudents") Integer maxCurrentStudents,
+                                                                @Param("isAvailable") Boolean isAvailable,
+                                                                @Param("minEnrollmentRatio") Double minEnrollmentRatio,
+                                                                @Param("startDate") java.time.LocalDateTime startDate,
+                                                                @Param("endDate") java.time.LocalDateTime endDate,
+                                                                @Param("sortBy") String sortBy,
+                                                                Pageable pageable);
 
 
     /**
