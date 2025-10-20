@@ -229,7 +229,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             CASE WHEN :sortBy = 'createdDesc' THEN c.createdAt END DESC,
             c.createdAt DESC
         """)
-    Page<AdvancedCourseResponse> findCoursesByDynamicConditions(@Param("courseName") String courseName,
+    Page<Course> findCoursesByDynamicConditions(@Param("courseName") String courseName,
                                                                 @Param("instructorName") String instructorName,
                                                                 @Param("description") String description,
                                                                 @Param("minCapacity") Integer minCapacity,

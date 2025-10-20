@@ -48,8 +48,8 @@ public record AdvancedCourseResponse(
         @Schema(description = "강의 주차 목록 (Step 1: 빈 배열)", example = "[]")
         List<Object> weeks  // Step 1: 빈 배열, Step 2: CourseWeekResponse
 ) {
-  public static CourseResponse from(Course course, Enrollment enrollment) {
-    return new CourseResponse(
+  public static AdvancedCourseResponse from(Course course, Enrollment enrollment) {
+    return new AdvancedCourseResponse(
             course.getCourseNo(),
             course.getName(),
             course.getDescription(),

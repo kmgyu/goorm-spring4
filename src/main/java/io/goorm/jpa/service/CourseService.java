@@ -218,7 +218,7 @@ public class CourseService {
      */
     public Page<AdvancedCourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
         User currentUser = getCurrentUser();
-        Page<AdvancedCourseResponse> courses = courseRepository.findCoursesByDynamicConditions(
+        Page<Course> courses = courseRepository.findCoursesByDynamicConditions(
                 condition.getCourseName(),
                 condition.getInstructorName(),
                 condition.getDescription(),
