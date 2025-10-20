@@ -1,5 +1,6 @@
 package io.goorm.jpa.controller.api;
 
+import io.goorm.jpa.dto.board.BoardSearchCondition;
 import io.goorm.jpa.dto.common.ApiResponse;
 import io.goorm.jpa.dto.common.PageResponse;
 import io.goorm.jpa.dto.board.BoardCreateRequest;
@@ -57,16 +58,26 @@ public class BoardApiController {
         return ApiResponse.success(PageResponse.of(page));
     }
 
-    @GetMapping("/search")
-    @Operation(summary = "게시글 검색")
+//    @GetMapping("/search")
+//    @Operation(summary = "게시글 검색")
+//    public ApiResponse<PageResponse<BoardResponse>> searchBoards(
+//            @RequestParam(required = false) String title,
+//            @RequestParam(required = false) String content,
+//            @RequestParam(required = false) String author,
+//            @RequestParam(required = false) String sortBy,
+//            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+//    ) {
+//        Page<BoardResponse> page = boardService.searchAll(title, content, author, pageable);
+//        return ApiResponse.success(PageResponse.of(page));
+//    }
+
+    @PostMapping("/search")
+    @Operation(summary = "Board 전용 동적 조건 검색 (3개 독립 필드)")
     public ApiResponse<PageResponse<BoardResponse>> searchBoards(
-            @RequestParam(required = false) String title,
-            @RequestParam(required = false) String content,
-            @RequestParam(required = false) String author,
-            @RequestParam(required = false) String sortBy,
+            @Valid @RequestBody BoardSearchCondition condition,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        Page<BoardResponse> page = boardService.searchAll(title, content, author, pageable);
+        Page<BoardResponse> page = boardService.searchBoards(condition, pageable);
         return ApiResponse.success(PageResponse.of(page));
     }
 

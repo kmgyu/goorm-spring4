@@ -2,6 +2,7 @@ package io.goorm.jpa.service;
 
 import io.goorm.jpa.dto.board.BoardCreateRequest;
 import io.goorm.jpa.dto.board.BoardResponse;
+import io.goorm.jpa.dto.board.BoardSearchCondition;
 import io.goorm.jpa.dto.board.BoardUpdateRequest;
 import io.goorm.jpa.entity.Board;
 import io.goorm.jpa.entity.User;
@@ -244,6 +245,11 @@ public class BoardService {
      */
     public Page<BoardResponse> searchAll(String title, String content, String author, Pageable pageable) {
         return boardRepository.searchByTitleAndContentAndAuthor(title, content, author, pageable)
+                .map(BoardResponse::from);
+    }
+
+    public Page<BoardResponse> searchBoards(BoardSearchCondition condition, Pageable pageable) {
+        return boardRepository.searchByTitleAndContentAndAuthor(condition.getTitle(), condition.getContent(), condition.getAuthor(), pageable)
                 .map(BoardResponse::from);
     }
 
