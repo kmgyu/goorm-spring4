@@ -1,5 +1,6 @@
 package io.goorm.jpa.repository;
 
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
@@ -34,11 +35,14 @@ public class EnrollmentQueryRepository {
     /**
      * 수강신청 동적 검색 (관리자용)
      */
-    public Page<Enrollment> searchByAdminConditions(String searchField, String keyword, Boolean include, EnrollmentStatus status, Pageable pageable) {
-        com.querydsl.core.BooleanBuilder builder = new com.querydsl.core.BooleanBuilder();
-        
-        // 기본 조건: 삭제되지 않은 것만
+    public Page<Enrollment> searchByAdminConditions(String searchField, String keyword, Boolean include, EnrollmentStatus status, Pageable pageable, User currentUser) {
+        BooleanBuilder builder = new BooleanBuilder();
         builder.and(enrollment.deleted.eq(false));
+
+        // 강사인 경우 자신의 강의만 필터링
+        if (currentUser.isInstructor() && !currentUser.isAdmin()) {
+            builder.and(enrollment.course.instructor.eq(currentUser));
+        }
         
         // 검색 조건
         if (searchField != null && keyword != null && !keyword.trim().isEmpty()) {

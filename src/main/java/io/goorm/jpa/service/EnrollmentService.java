@@ -166,6 +166,11 @@ public class EnrollmentService {
             throw new BusinessException(ErrorCode.ENROLLMENT_NOT_FOUND);
         }
 
+        // 강사인 경우 자신의 강의인지 확인
+        if (currentUser.isInstructor() && !enrollment.getCourse().getInstructor().equals(currentUser)) {
+            throw new BusinessException(ErrorCode.USER_FORBIDDEN);
+        }
+
         enrollment.approve();
         log.info("Enrollment approved: enrollmentNo={}", enrollmentNo);
 
@@ -216,7 +221,7 @@ public class EnrollmentService {
             throw new BusinessException(ErrorCode.USER_FORBIDDEN);
         }
 
-        return enrollmentQueryRepository.searchByAdminConditions(searchField, keyword, include, status, pageable)
+        return enrollmentQueryRepository.searchByAdminConditions(searchField, keyword, include, status, pageable, currentUser)
                 .map(EnrollmentResponse::from);
     }
 
