@@ -2,7 +2,10 @@ package io.goorm.jpa.controller.api;
 
 import io.goorm.jpa.dto.common.ApiResponse;
 import io.goorm.jpa.dto.common.PageResponse;
-import io.goorm.jpa.dto.course.*;
+import io.goorm.jpa.dto.course.CourseCreateRequest;
+import io.goorm.jpa.dto.course.CourseResponse;
+import io.goorm.jpa.dto.course.CourseUpdateRequest;
+import io.goorm.jpa.dto.course.CourseSearchCondition;
 import io.goorm.jpa.dto.curriculum.CurriculumResponse;
 import io.goorm.jpa.dto.user.UserResponse;
 import io.goorm.jpa.service.CourseService;
@@ -47,7 +50,7 @@ public class CourseApiController {
 
     @GetMapping("/search")
     @Operation(summary = "강의 검색")
-    public ApiResponse<PageResponse<AdvancedCourseResponse>> searchCourses(
+    public ApiResponse<PageResponse<CourseResponse>> searchCourses(
             @RequestParam(required = false) String searchField,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Boolean include,
@@ -78,7 +81,7 @@ public class CourseApiController {
         
         CourseSearchCondition condition = builder.build();
         
-        Page<AdvancedCourseResponse> page = courseService.searchCourses(condition, pageable);
+        Page<CourseResponse> page = courseService.searchCourses(condition, pageable);
         return ApiResponse.success(PageResponse.of(page));
     }
 
