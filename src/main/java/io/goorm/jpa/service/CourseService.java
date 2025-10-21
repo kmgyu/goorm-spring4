@@ -217,7 +217,8 @@ public class CourseService {
     public Page<CourseResponse> searchCourses(CourseSearchCondition condition, Pageable pageable) {
         // 기존: courseRepository.findCoursesByDynamicConditions(...)
         // 변경: courseQueryRepository.findCoursesByDynamicConditions(...)
-        Page<Course> page = courseQueryRepository.findCoursesByDynamicConditions(condition, pageable);
+        Page<Course> page = courseRepository.findCoursesByDynamicConditions(condition, pageable);
+//        Page<Course> page = courseQueryRepository.findCoursesByDynamicConditions(condition, pageable);
         return page.map(CourseResponse::from);
     }
 

@@ -82,9 +82,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
         AND (:instructorName IS NULL OR i.fullName LIKE %:instructorName%)
         ORDER BY c.createdAt DESC
         """)
-    Page<Course> searchByCourseAndInstructor(@Param("courseName") String courseName, 
-                                            @Param("instructorName") String instructorName, 
-                                            Pageable pageable);
+    Page<Course> searchByCourseAndInstructor(@Param("courseName") String courseName,
+                                             @Param("instructorName") String instructorName,
+                                             Pageable pageable);
 
     /**
      * 정원 범위로 검색
@@ -96,9 +96,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
         AND c.maxStudents BETWEEN :minCapacity AND :maxCapacity
         ORDER BY c.maxStudents DESC
         """)
-    Page<Course> findByCapacityRange(@Param("minCapacity") Integer minCapacity, 
-                                    @Param("maxCapacity") Integer maxCapacity, 
-                                    Pageable pageable);
+    Page<Course> findByCapacityRange(@Param("minCapacity") Integer minCapacity,
+                                     @Param("maxCapacity") Integer maxCapacity,
+                                     Pageable pageable);
 
     /**
      * 수강 가능한 강의만 검색 (정원 미달)
@@ -182,11 +182,67 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
         ORDER BY c.createdAt DESC
         """)
     Page<Course> findCoursesByComplexConditions(@Param("courseName") String courseName,
-                                               @Param("instructorName") String instructorName,
-                                               @Param("minCapacity") Integer minCapacity,
-                                               @Param("maxCapacity") Integer maxCapacity,
-                                               @Param("isAvailable") Boolean isAvailable,
-                                               Pageable pageable);
+                                                @Param("instructorName") String instructorName,
+                                                @Param("minCapacity") Integer minCapacity,
+                                                @Param("maxCapacity") Integer maxCapacity,
+                                                @Param("isAvailable") Boolean isAvailable,
+                                                Pageable pageable);
+
+    // ===== 동적 조건 검색 (JPQL의 진가) =====
+
+    /**
+     * 완전 동적 검색 - 모든 조건이 선택적
+     */
+    @Query("""
+        SELECT c FROM Course c
+        JOIN FETCH c.instructor i
+        WHERE c.deleted = false
+        AND (
+            (:courseName IS NULL OR c.name LIKE %:courseName%)
+            AND (:instructorName IS NULL OR i.fullName LIKE %:instructorName%)
+            AND (:description IS NULL OR c.description LIKE %:description%)
+        )
+        OR (
+            :courseName IS NOT NULL AND :instructorName IS NOT NULL AND :description IS NOT NULL
+            AND :courseName = :instructorName AND :instructorName = :description
+            AND (c.name LIKE %:courseName% OR i.fullName LIKE %:instructorName% OR c.description LIKE %:description%)
+        )
+        AND (:minCapacity IS NULL OR c.maxStudents >= :minCapacity)
+        AND (:maxCapacity IS NULL OR c.maxStudents <= :maxCapacity)
+        AND (:minCurrentStudents IS NULL OR c.currentStudents >= :minCurrentStudents)
+        AND (:maxCurrentStudents IS NULL OR c.currentStudents <= :maxCurrentStudents)
+        AND (:isAvailable IS NULL OR 
+             (:isAvailable = true AND c.currentStudents < c.maxStudents) OR
+             (:isAvailable = false AND c.currentStudents >= c.maxStudents))
+        AND (:minEnrollmentRatio IS NULL OR 
+             (c.maxStudents > 0 AND (CAST(c.currentStudents AS FLOAT) / c.maxStudents) >= :minEnrollmentRatio))
+        AND (:startDate IS NULL OR c.createdAt >= :startDate)
+        AND (:endDate IS NULL OR c.createdAt <= :endDate)
+        ORDER BY 
+            CASE WHEN :sortBy = 'name' THEN c.name END ASC,
+            CASE WHEN :sortBy = 'nameDesc' THEN c.name END DESC,
+            CASE WHEN :sortBy = 'capacity' THEN c.maxStudents END ASC,
+            CASE WHEN :sortBy = 'capacityDesc' THEN c.maxStudents END DESC,
+            CASE WHEN :sortBy = 'students' THEN c.currentStudents END ASC,
+            CASE WHEN :sortBy = 'studentsDesc' THEN c.currentStudents END DESC,
+            CASE WHEN :sortBy = 'created' THEN c.createdAt END ASC,
+            CASE WHEN :sortBy = 'createdDesc' THEN c.createdAt END DESC,
+            c.createdAt DESC
+        """)
+    Page<Course> findCoursesByDynamicConditions(@Param("courseName") String courseName,
+                                                @Param("instructorName") String instructorName,
+                                                @Param("description") String description,
+                                                @Param("minCapacity") Integer minCapacity,
+                                                @Param("maxCapacity") Integer maxCapacity,
+                                                @Param("minCurrentStudents") Integer minCurrentStudents,
+                                                @Param("maxCurrentStudents") Integer maxCurrentStudents,
+                                                @Param("isAvailable") Boolean isAvailable,
+                                                @Param("minEnrollmentRatio") Double minEnrollmentRatio,
+                                                @Param("startDate") java.time.LocalDateTime startDate,
+                                                @Param("endDate") java.time.LocalDateTime endDate,
+                                                @Param("sortBy") String sortBy,
+                                                Pageable pageable);
+
 
     /**
      * 강의 통계 - 복잡한 집계 쿼리
@@ -220,9 +276,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             c.createdAt DESC
         """)
     java.util.List<Object[]> findCourseStatistics(@Param("courseName") String courseName,
-                                                 @Param("instructorName") String instructorName,
-                                                 @Param("minEnrollmentRatio") Double minEnrollmentRatio,
-                                                 @Param("sortBy") String sortBy);
+                                                  @Param("instructorName") String instructorName,
+                                                  @Param("minEnrollmentRatio") Double minEnrollmentRatio,
+                                                  @Param("sortBy") String sortBy);
 
     /**
      * 강의 검색 - 텍스트 검색 (강의명, 설명, 강사명)
@@ -247,6 +303,6 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             c.createdAt DESC
         """)
     Page<Course> searchCoursesByText(@Param("searchText") String searchText,
-                                    @Param("sortBy") String sortBy,
-                                    Pageable pageable);
+                                     @Param("sortBy") String sortBy,
+                                     Pageable pageable);
 }
